@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "529169035798",
+    "project_id": "hitapp-299a7",
+    "storage_bucket": "hitapp-299a7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:529169035798:android:423081e839a7ce72647b37",
+        "android_client_info": {
+          "package_name": "com.example.heavy_duty_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYZi9V_Mz812qZqCaMazy698gSnZTdN4o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

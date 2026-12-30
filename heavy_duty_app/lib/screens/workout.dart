@@ -22,6 +22,7 @@ class WorkoutScreen extends StatefulWidget {
 }
 
 class _WorkoutScreenState extends State<WorkoutScreen> {
+  final startedAt = DateTime.now();
   final exercises = <Exercise>[];
 
   Future<void> addExercise() async {
@@ -35,12 +36,37 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     if (name != null && mounted) setState(() => exercises.add(Exercise(name)));
   }
 
-  Widget field(String label, ValueChanged<String> onChanged) => Expanded(
-        child: TextField(
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: label),
-          onChanged: onChanged,
-        ),
+  void finish() {
+    var total = 0.0;
+    for (final e in exercises) {
+      for (final s in e.sets) {
+        final kg = double.tryParse(s.weight.replaceAll(',', '.')) ?? 0;
+        total += kg * (int.tryParse(s.reps) ?? 0);
+      }
+    }
+    final time = DateTime.now().difference(startedAt);
+    Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+            builder: (_) =>
+                SummaryScreen(name: widget.name, totalKg: total, time: time)));
+  }
+
+  Widget field(int set, String unit, ValueChanged<String> onChanged) => Expanded(
+        child: Row(children: [
+          Expanded(
+            child: Semantics(
+              label: 'Set $set, $unit',
+              child: TextField(
+                textAlign: TextAlign.end,
+                keyboardType: TextInputType.numberWithOptions(decimal: unit == 'kg'),
+                onChanged: onChanged,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          ExcludeSemantics(child: Text(unit)),
+        ]),
       );
 
   @override
@@ -54,10 +80,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               for (final (i, s) in e.sets.indexed)
                 Row(key: ObjectKey(s), children: [
                   Text('Set ${i + 1}'),
-                  const SizedBox(width: 12),
-                  field('kg', (v) => s.weight = v),
-                  const SizedBox(width: 12),
-                  field('reps', (v) => s.reps = v),
+                  const SizedBox(width: 16),
+                  field(i + 1, 'kg', (v) => s.weight = v),
+                  const SizedBox(width: 24),
+                  field(i + 1, 'reps', (v) => s.reps = v),
                 ]),
               TextButton.icon(
                 onPressed: () => setState(() => e.sets.add(SetEntry())),
@@ -72,10 +98,38 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               label: const Text('Add exercise'),
             ),
             const SizedBox(height: 24),
-            // TODO: save the workout and show the summary screen.
+            FilledButton(onPressed: finish, child: const Text('Finish workout')),
+          ],
+        ),
+      );
+}
+
+class SummaryScreen extends StatelessWidget {
+  const SummaryScreen(
+      {super.key, required this.name, required this.totalKg, required this.time});
+  final String name;
+  final double totalKg;
+  final Duration time;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(name)),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text('Total weight: ${totalKg.toStringAsFixed(1)} kg'),
+            const SizedBox(height: 8),
+            Text('Total time: ${time.inHours}h ${time.inMinutes % 60}min'),
+            const SizedBox(height: 16),
+            // TODO: save the comment and the workout; add the muscle map.
+            const TextField(
+              maxLines: 3,
+              decoration: InputDecoration(labelText: 'Comments'),
+            ),
+            const SizedBox(height: 24),
             FilledButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Finish workout (not saved yet)'),
+              child: const Text('OK (not saved yet)'),
             ),
           ],
         ),
