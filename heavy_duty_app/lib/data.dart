@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 /// Weights are always stored in kg; the unit only changes what is shown.
@@ -10,7 +11,8 @@ double toKg(double v) => unit.value == 'lb' ? v / lbPerKg : v;
 double fromKg(double kg) => unit.value == 'lb' ? kg * lbPerKg : kg;
 double? parseNumber(String s) => double.tryParse(s.trim().replaceAll(',', '.'));
 
-DocumentReference<Map<String, dynamic>> get userDoc => FirebaseFirestore.instance
+DocumentReference<Map<String, dynamic>> get userDoc => FirebaseFirestore
+    .instanceFor(app: Firebase.app(), databaseId: 'hitapp')
     .collection('users')
     .doc(FirebaseAuth.instance.currentUser!.uid);
 

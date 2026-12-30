@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data.dart';
-
-const catalog = ['Pullover', 'Bench press', 'Squat', 'Deadlift', 'Lat pulldown'];
+import 'picker.dart';
 
 class SetEntry {
   String weight = '';
@@ -27,13 +26,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   final exercises = <Exercise>[];
 
   Future<void> addExercise() async {
-    final name = await showModalBottomSheet<String>(
-      context: context,
-      builder: (context) => ListView(children: [
-        for (final e in catalog)
-          ListTile(title: Text(e), onTap: () => Navigator.pop(context, e)),
-      ]),
-    );
+    final name = await Navigator.push<String>(
+        context, MaterialPageRoute(builder: (_) => const ExercisePicker()));
     if (name != null && mounted) setState(() => exercises.add(Exercise(name)));
   }
 

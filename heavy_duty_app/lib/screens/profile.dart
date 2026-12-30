@@ -27,6 +27,14 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
+          TextButton(
+              onPressed: () => showAboutDialog(
+                      context: context,
+                      applicationName: 'TheHeavyDutyApp',
+                      children: const [
+                        Text('Exercise data: free-exercise-db by yuhonas (public domain).')
+                      ]),
+              child: const Text('About and licenses')),
           OutlinedButton(
               onPressed: () => FirebaseAuth.instance.signOut(),
               child: const Text('Log out')),
