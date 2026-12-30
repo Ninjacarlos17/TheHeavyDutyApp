@@ -1,0 +1,35 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import '../data.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          Text(FirebaseAuth.instance.currentUser?.email ?? ''),
+          const SizedBox(height: 24),
+          const Text('Units'),
+          ValueListenableBuilder(
+            valueListenable: unit,
+            builder: (context, value, _) => SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'kg', label: Text('kg')),
+                ButtonSegment(value: 'lb', label: Text('lb')),
+              ],
+              selected: {value},
+              onSelectionChanged: (s) {
+                unit.value = s.first;
+                save(context, userDoc, {'unit': s.first});
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+          OutlinedButton(
+              onPressed: () => FirebaseAuth.instance.signOut(),
+              child: const Text('Log out')),
+        ],
+      );
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data.dart';
 import 'workout.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -44,14 +45,21 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () async {
-                  final text = await ask(context, 'Bodyweight (kg)',
+                  final text = await ask(context, 'Bodyweight (${unit.value})',
                       const TextInputType.numberWithOptions(decimal: true));
                   if (text == null || !context.mounted) return;
-                  final kg = double.tryParse(text.replaceAll(',', '.'));
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(kg == null || kg <= 0
-                          ? 'Enter a valid weight'
-                          : '$kg kg (not saved yet)')));
+                  final v = parseNumber(text);
+                  if (v == null || v <= 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Enter a valid weight')));
+                    return;
+                  }
+                  final now = DateTime.now();
+                  final day = now.toIso8601String().substring(0, 10);
+                  save(context, userDoc.collection('bodyweight').doc(day),
+                      {'kg': toKg(v), 'date': now});
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Bodyweight saved')));
                 },
                 child: const Text('Enter bodyweight'),
               ),
