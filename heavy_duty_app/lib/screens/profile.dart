@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../data.dart';
+import '../muscle_map.dart';
 import '../widgets.dart';
 import 'settings.dart';
 
@@ -135,6 +136,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ]);
             },
           ),
+          const SizedBox(height: 24),
+          const MuscleMap(),
           const SizedBox(height: 24),
           StreamBuilder(
             stream: workouts,
