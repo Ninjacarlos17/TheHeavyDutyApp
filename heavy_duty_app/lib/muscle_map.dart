@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'data.dart';
 import 'levels.dart';
 
@@ -17,6 +18,7 @@ class _MuscleMapState extends State<MuscleMap> {
   final catalog = rootBundle.loadString('assets/exercises.json').then((s) => {
         for (final e in jsonDecode(s) as List) e['name'] as String: e['group'] as String
       });
+  final body = rootBundle.loadString('assets/body.json').then((s) => jsonDecode(s) as List);
   final workouts = userDoc.collection('workouts').snapshots();
 
   @override
@@ -46,9 +48,16 @@ class _MuscleMapState extends State<MuscleMap> {
                 Text('Muscles, last 7 days',
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
-                ExcludeSemantics(
-                    child: CustomPaint(
-                        size: const Size(260, 230), painter: Body(colors))),
+                FutureBuilder(
+                  future: body,
+                  builder: (context, parts) => AspectRatio(
+                    aspectRatio: 1,
+                    child: parts.data == null
+                        ? const SizedBox()
+                        : SvgPicture.string(figure(parts.data!, colors),
+                            excludeFromSemantics: true),
+                  ),
+                ),
                 if (recent.isEmpty) const Text('No muscles trained yet'),
                 for (final m in recent)
                   Text('$m: ${levelFor(m, total[m] ?? 0).$1}'),
@@ -65,45 +74,29 @@ class _MuscleMapState extends State<MuscleMap> {
       );
 }
 
-class Body extends CustomPainter {
-  Body(this.colors);
-  final Map<String, Color> colors;
+/// Which muscle group colours each part of the drawing.
+const slugs = {
+  'chest': 'Chest', 'abs': 'Abs', 'obliques': 'Abs', 'biceps': 'Biceps',
+  'triceps': 'Triceps', 'deltoids': 'Shoulders', 'forearm': 'Forearms',
+  'neck': 'Neck', 'quadriceps': 'Quadriceps', 'adductors': 'Adductors',
+  'calves': 'Calves', 'gluteal': 'Glutes', 'hamstring': 'Hamstrings',
+  'upper-back': 'Back', 'lower-back': 'Back', 'trapezius': 'Back',
+};
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    // x, y, width, height, mirrored around the figure's centre line.
-    void part(double cx, String? m, double x, double y, double w, double h) {
-      final paint = Paint()..color = colors[m] ?? const Color(0xFF3A3A3A);
-      for (final left in [cx + x, cx - x - w]) {
-        canvas.drawRRect(
-            RRect.fromRectAndRadius(
-                Rect.fromLTWH(left, y, w, h), const Radius.circular(5)),
-            paint);
-      }
+/// Front and back views side by side. Paths: react-native-body-highlighter (MIT).
+String figure(List parts, Map<String, Color> colors) {
+  final svg = StringBuffer(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1448 1448">');
+  for (final part in parts) {
+    var color = colors[slugs[part[0]]];
+    // The drawing has no abductors, so they share the glutes.
+    if (part[0] == 'gluteal') color ??= colors['Abductors'];
+    final hex = color == null
+        ? '3a3a3a'
+        : color.toARGB32().toRadixString(16).substring(2);
+    for (final d in part[1]) {
+      svg.write('<path fill="#$hex" d="$d"/>');
     }
-
-    for (final cx in [65.0, 195.0]) {
-      part(cx, null, 0, 0, 10, 20); // head
-      part(cx, 'Neck', 0, 22, 6, 8);
-      part(cx, 'Shoulders', 22, 32, 14, 16);
-      part(cx, 'Forearms', 35, 84, 9, 34);
-    }
-    // Front (left figure)
-    part(65, 'Chest', 1, 32, 20, 22);
-    part(65, 'Biceps', 27, 50, 10, 32);
-    part(65, 'Abs', 1, 56, 14, 44);
-    part(65, 'Abductors', 17, 100, 7, 22);
-    part(65, 'Quadriceps', 4, 103, 13, 60);
-    part(65, 'Adductors', 0, 110, 4, 34);
-    part(65, 'Calves', 5, 168, 10, 50);
-    // Back (right figure)
-    part(195, 'Back', 1, 32, 20, 62);
-    part(195, 'Triceps', 27, 50, 10, 32);
-    part(195, 'Glutes', 1, 96, 18, 22);
-    part(195, 'Hamstrings', 3, 121, 14, 44);
-    part(195, 'Calves', 5, 168, 10, 50);
   }
-
-  @override
-  bool shouldRepaint(Body old) => true;
+  return '$svg</svg>';
 }

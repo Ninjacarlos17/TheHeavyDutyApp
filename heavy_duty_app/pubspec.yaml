@@ -39,6 +39,7 @@ dependencies:
   firebase_auth: ^7.2.0
   cloud_firestore: ^7.3.0
   image_picker: ^1.2.4
+  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:
@@ -67,6 +68,8 @@ flutter:
     - assets/exercises.json
     - assets/logo.png
     - assets/splash_android12.png
+    - assets/body.json
+    - assets/body_license.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:

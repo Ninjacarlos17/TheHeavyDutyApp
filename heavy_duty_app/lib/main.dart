@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'data.dart';
 import 'firebase_options.dart';
 import 'theme.dart';
@@ -13,6 +15,10 @@ import 'screens/profile.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['react-native-body-highlighter'],
+        await rootBundle.loadString('assets/body_license.txt'));
+  });
   runApp(MaterialApp(
     title: 'TheHeavyDutyApp',
     debugShowCheckedModeBanner: false,
