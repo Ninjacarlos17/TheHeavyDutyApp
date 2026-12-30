@@ -5,11 +5,13 @@ import 'picker.dart';
 class SetEntry {
   String weight = '';
   String reps = '';
+  String minutes = '';
 }
 
 class Exercise {
-  Exercise(this.name);
+  Exercise(this.name, this.cardio);
   final String name;
+  final bool cardio;
   final sets = [SetEntry()];
 }
 
@@ -26,9 +28,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   final exercises = <Exercise>[];
 
   Future<void> addExercise() async {
-    final name = await Navigator.push<String>(
+    final name = await Navigator.push<(String, bool)>(
         context, MaterialPageRoute(builder: (_) => const ExercisePicker()));
-    if (name != null && mounted) setState(() => exercises.add(Exercise(name)));
+    if (name != null && mounted) setState(() => exercises.add(Exercise(name.$1, name.$2)));
   }
 
   void finish() {
@@ -37,6 +39,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     for (final e in exercises) {
       final sets = <Map<String, dynamic>>[];
       for (final s in e.sets) {
+        if (e.cardio) {
+          final min = parseNumber(s.minutes) ?? 0;
+          if (min > 0) sets.add({'seconds': (min * 60).round()});
+          continue;
+        }
         final kg = toKg(parseNumber(s.weight) ?? 0);
         final reps = int.tryParse(s.reps.trim()) ?? 0;
         if (reps <= 0) continue;
@@ -86,9 +93,13 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                 Row(key: ObjectKey(s), children: [
                   Text('Set ${i + 1}'),
                   const SizedBox(width: 16),
-                  field(i + 1, unit.value, (v) => s.weight = v),
-                  const SizedBox(width: 24),
-                  field(i + 1, 'reps', (v) => s.reps = v),
+                  if (e.cardio)
+                    field(i + 1, 'min', (v) => s.minutes = v)
+                  else ...[
+                    field(i + 1, unit.value, (v) => s.weight = v),
+                    const SizedBox(width: 24),
+                    field(i + 1, 'reps', (v) => s.reps = v),
+                  ],
                 ]),
               TextButton.icon(
                 onPressed: () => setState(() => e.sets.add(SetEntry())),

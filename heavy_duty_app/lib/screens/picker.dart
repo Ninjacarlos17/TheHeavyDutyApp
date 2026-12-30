@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Exercises grouped by muscle. Returns the chosen exercise name.
+/// Exercises grouped by muscle. Returns the chosen name and whether it is cardio.
 class ExercisePicker extends StatefulWidget {
   const ExercisePicker({super.key});
 
@@ -12,6 +12,7 @@ class ExercisePicker extends StatefulWidget {
 
 class _ExercisePickerState extends State<ExercisePicker> {
   final data = rootBundle.loadString('assets/exercises.json');
+  final open = <String>{};
   String query = '';
 
   @override
@@ -45,11 +46,18 @@ class _ExercisePickerState extends State<ExercisePicker> {
                     ExpansionTile(
                       key: PageStorageKey(g.key),
                       title: Text(g.key),
+                      trailing: Icon(open.contains(g.key)
+                          ? Icons.expand_more
+                          : Icons.chevron_right),
+                      initiallyExpanded: open.contains(g.key),
+                      onExpansionChanged: (v) => setState(
+                          () => v ? open.add(g.key) : open.remove(g.key)),
                       children: [
                         for (final name in g.value)
                           ListTile(
                               title: Text(name),
-                              onTap: () => Navigator.pop(context, name)),
+                              onTap: () => Navigator.pop(
+                                  context, (name, g.key == 'Cardio'))),
                       ],
                     ),
                 ]);
