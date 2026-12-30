@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data.dart';
+import '../widgets.dart';
 import 'workout.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -27,12 +28,14 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const Center(child: Logo(size: 200)),
+              const SizedBox(height: 32),
               FilledButton(
                 onPressed: () async {
                   final name = await ask(context, 'Workout name', TextInputType.text);
