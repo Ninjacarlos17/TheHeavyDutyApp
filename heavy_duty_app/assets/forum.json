@@ -2,7 +2,7 @@
  "intro": "This document is an educational and historical overview of High-Intensity Training (HIT), the Heavy Duty system developed by Mike Mentzer, and the training methods associated with Dorian Yates. It distinguishes between different periods of each athlete’s career because their routines changed over time.\nThe exercise lists below describe routines reported in historical sources. They are not personal training recommendations. Training methods, exercise selection, equipment and recovery needs vary between individuals; the demanding methods used by professional bodybuilders should not be copied without appropriate coaching and consideration of individual circumstances.",
  "chapters": [
   {
-   "title": "01. What's HIT?",
+   "title": "1. What's HIT?",
    "sections": [
     {
      "id": "1-1",
@@ -22,7 +22,7 @@
    ]
   },
   {
-   "title": "02. Workout splits",
+   "title": "2. Workout splits",
    "sections": [
     {
      "id": "2-1",
@@ -38,13 +38,13 @@
      "id": "2-3",
      "title": "2.3. Training Philosophy Comparison",
      "body": "### Main influence\nMike Mentzer — Heavy Duty: Arthur Jones and the early HIT movement.\nDorian Yates — Blood & Guts: Arthur Jones and Mike Mentzer, followed by Yates’s own adaptations.\n### General approach\nMike Mentzer — Heavy Duty: Brief, highly focused training with a strong emphasis on minimizing unnecessary work.\nDorian Yates — Blood & Guts: Relatively low volume, carefully selected exercises and demanding working sets.\n### Training volume\nMike Mentzer — Heavy Duty: Varied by period; later recommendations generally used very little work.\nDorian Yates — Blood & Guts: Varied by period; generally lower than conventional high-volume bodybuilding routines.\n### Training frequency\nMike Mentzer — Heavy Duty: Changed substantially across his career; later routines allowed longer recovery intervals.\nDorian Yates — Blood & Guts: Changed across his career; off-season and contest-preparation schedules differed.\n### Exercise strategy\nMike Mentzer — Heavy Duty: Known for pre-exhaustion pairings and a limited number of movements.\nDorian Yates — Blood & Guts: Used compound and isolation movements, with exercise selection adapted to physique needs.\n### Recovery\nMike Mentzer — Heavy Duty: A central part of the Heavy Duty philosophy.\nDorian Yates — Blood & Guts: A central part of Yates’s approach, particularly after he experienced inadequate recovery on consecutive training days.\n### Legacy\nMike Mentzer — Heavy Duty: Formalized the Heavy Duty interpretation of HIT.\nDorian Yates — Blood & Guts: Popularized a distinctive professional-bodybuilding interpretation of low-volume, high-effort training.\n### Key Takeaway\nMike Mentzer and Dorian Yates shared an emphasis on effort, limited training volume and recovery, but they did not use identical routines. Mentzer’s Heavy Duty evolved through several distinct versions, while Yates’s Blood & Guts approach changed between his early training, off-season work and contest preparation. Their schedules are best understood as historical examples of how each bodybuilder applied high-intensity principles at different stages of his career."
-    },
-    {
-     "id": "sources",
-     "title": "Sources & Further Reading",
-     "body": "The following sources were used to assemble this draft. Where a routine is reconstructed from secondary reporting, that distinction is stated in the relevant section.\n• Mike Mentzer — “The Original Ideal Routine: The Forgotten 1977 Heavy Duty Program” (historical overview and exercise pairings) — https://mikementzer.org/original-ideal-routine-1977/\n• Mike Mentzer — “The Ideal Routine” (official website summary of the later four-workout structure) — https://mikementzer.org/the-ideal-routine/\n• Iron Man Magazine — “Heavy Duty: Mike Mentzer’s Most Productive Routine” (John Little; detailed early routine and exercises) — https://www.ironmanmagazine.com/heavy-duty-mike-mentzers-most-productive-routine\n• Dorian Yates and Bob Wolff — Blood and Guts: The Ultimate Approach to Building Maximum Muscle Mass (1993; routine descriptions and training philosophy) — 1993 book\n• Fitness and Power — “The Dorian Yates Blood & Guts Workout Routine” (competition-era split and exercise examples) — https://www.fitnessandpower.com/training/workout-routines/dorian-yates-workout-routine\n• BarBend — “Mike Mentzer Was a Bodybuilding Maverick Who Changed the Game” (overview of an early Heavy Duty split) — https://barbend.com/news/bodybuilder-mike-mentzer/"
     }
    ]
+  },
+  {
+   "id": "sources",
+   "title": "Sources & Further Reading",
+   "body": "The following sources were used to assemble this draft. Where a routine is reconstructed from secondary reporting, that distinction is stated in the relevant section.\n• Mike Mentzer — “The Original Ideal Routine: The Forgotten 1977 Heavy Duty Program” (historical overview and exercise pairings) — https://mikementzer.org/original-ideal-routine-1977/\n• Mike Mentzer — “The Ideal Routine” (official website summary of the later four-workout structure) — https://mikementzer.org/the-ideal-routine/\n• Iron Man Magazine — “Heavy Duty: Mike Mentzer’s Most Productive Routine” (John Little; detailed early routine and exercises) — https://www.ironmanmagazine.com/heavy-duty-mike-mentzers-most-productive-routine\n• Dorian Yates and Bob Wolff — Blood and Guts: The Ultimate Approach to Building Maximum Muscle Mass (1993; routine descriptions and training philosophy) — 1993 book\n• Fitness and Power — “The Dorian Yates Blood & Guts Workout Routine” (competition-era split and exercise examples) — https://www.fitnessandpower.com/training/workout-routines/dorian-yates-workout-routine\n• BarBend — “Mike Mentzer Was a Bodybuilding Maverick Who Changed the Game” (overview of an early Heavy Duty split) — https://barbend.com/news/bodybuilder-mike-mentzer/"
   }
  ]
 }

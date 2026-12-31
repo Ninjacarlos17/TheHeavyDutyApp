@@ -51,8 +51,17 @@ class _ForumScreenState extends State<ForumScreen> {
                 child: Text(line.substring(4),
                     style: Theme.of(context).textTheme.titleMedium))
           else
-            Padding(padding: const EdgeInsets.only(top: 6), child: SelectableText(line)),
+            Padding(padding: const EdgeInsets.only(top: 6), child: Text(line)),
       ]);
+
+  List<Widget> sectionBody(Map s, Map changed, bool isAdmin) {
+    final String text = changed[s['id']] ?? s['body'];
+    return [
+      Padding(padding: const EdgeInsets.all(16), child: body(text)),
+      if (isAdmin)
+        TextButton(onPressed: () => edit(s['id'], text), child: const Text('Edit')),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder(
@@ -67,7 +76,10 @@ class _ForumScreenState extends State<ForumScreen> {
                 for (final d in saved.data?.docs ?? []) d.id: d['body'] as String
               };
               final isAdmin = a.data?.exists ?? false;
-              return ListView(padding: const EdgeInsets.all(16), children: [
+              // Not a ListView: open sections must stay open while scrolling.
+              return SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text('Learn about HIT and Heavy Duty',
                     style: Theme.of(context).textTheme.titleLarge),
                 TextField(
@@ -77,30 +89,24 @@ class _ForumScreenState extends State<ForumScreen> {
                 body(file.data!['intro']),
                 for (final chapter in file.data!['chapters'] as List)
                   ChevronTile(
-                    key: PageStorageKey(chapter['title']),
+                    key: ValueKey(chapter['title']),
                     title: chapter['title'],
-                    children: [
-                      for (final s in chapter['sections'] as List)
-                        if ('${s['title']} ${changed[s['id']] ?? s['body']}'
-                            .toLowerCase()
-                            .contains(q))
-                          ChevronTile(
-                            key: ValueKey(s['id']),
-                            title: s['title'],
-                            children: [
-                              Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: body(changed[s['id']] ?? s['body'])),
-                              if (isAdmin)
-                                TextButton(
-                                    onPressed: () =>
-                                        edit(s['id'], changed[s['id']] ?? s['body']),
-                                    child: const Text('Edit')),
-                            ],
-                          ),
-                    ],
+                    // An entry without sections (Sources) shows its text directly.
+                    children: chapter['sections'] == null
+                        ? sectionBody(chapter, changed, isAdmin)
+                        : [
+                            for (final s in chapter['sections'] as List)
+                              if ('${s['title']} ${changed[s['id']] ?? s['body']}'
+                                  .toLowerCase()
+                                  .contains(q))
+                                ChevronTile(
+                                  key: ValueKey(s['id']),
+                                  title: s['title'],
+                                  children: sectionBody(s, changed, isAdmin),
+                                ),
+                          ],
                   ),
-              ]);
+              ]));
             },
           ),
         ),
