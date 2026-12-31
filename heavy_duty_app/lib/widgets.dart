@@ -72,3 +72,25 @@ class MonthCalendar extends StatelessWidget {
     ]);
   }
 }
+
+/// Every dropdown in the app: > when closed, v when open.
+class ChevronTile extends StatefulWidget {
+  const ChevronTile({super.key, required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+
+  @override
+  State<ChevronTile> createState() => _ChevronTileState();
+}
+
+class _ChevronTileState extends State<ChevronTile> {
+  bool open = false;
+
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+        title: Text(widget.title),
+        trailing: Icon(open ? Icons.expand_more : Icons.chevron_right),
+        onExpansionChanged: (v) => setState(() => open = v),
+        children: widget.children,
+      );
+}

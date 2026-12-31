@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'data.dart';
 import 'levels.dart';
+import 'widgets.dart';
 
 /// Lights the muscles trained in the last 7 days with their all-time level.
 class MuscleMap extends StatefulWidget {
@@ -65,7 +66,7 @@ class _MuscleMapState extends State<MuscleMap> {
                 if (recent.isEmpty) const Text('No muscles trained yet'),
                 for (final m in recent)
                   Text('$m: ${levelFor(m, total[m] ?? 0).$1}'),
-                ExpansionTile(title: const Text('All levels'), children: [
+                ChevronTile(title: 'All levels', children: [
                   for (final e in total.entries)
                     ListTile(
                         title: Text('${e.key}: ${levelFor(e.key, e.value).$1}'),

@@ -68,14 +68,16 @@ class _SocialScreenState extends State<SocialScreen> {
   @override
   Widget build(BuildContext context) => Column(children: [
         const SizedBox(height: 8),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text("Community's workouts", style: Theme.of(context).textTheme.titleLarge),
-          IconButton(
+        Align(
+          alignment: Alignment.centerRight,
+          child: IconButton(
               tooltip: 'Find user',
               icon: const Icon(Icons.search),
               onPressed: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const FindUser()))),
-        ]),
+        ),
+        const SizedBox(height: 4),
+        Text("Community's workouts", style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         SegmentedButton<String>(
           segments: const [
