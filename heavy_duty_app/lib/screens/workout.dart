@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data.dart';
 import 'picker.dart';
+import 'social.dart';
 
 class SetEntry {
   String weight = '';
@@ -130,6 +131,7 @@ class SummaryScreen extends StatefulWidget {
 
 class _SummaryScreenState extends State<SummaryScreen> {
   final comment = TextEditingController();
+  bool share = false;
 
   @override
   Widget build(BuildContext context) {
@@ -151,11 +153,18 @@ class _SummaryScreenState extends State<SummaryScreen> {
               maxLines: 3,
               decoration: const InputDecoration(labelText: 'Comments'),
             ),
+            SwitchListTile(
+              title: const Text('Share with the community'),
+              value: share,
+              onChanged: (v) => setState(() => share = v),
+            ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () {
-                save(context, userDoc.collection('workouts').doc(),
-                    {...w, 'comment': comment.text.trim()});
+                final ref = userDoc.collection('workouts').doc();
+                final data = {...w, 'comment': comment.text.trim()};
+                save(context, ref, data);
+                if (share) publish(ScaffoldMessenger.of(context), ref.id, data);
                 Navigator.pop(context);
               },
               child: const Text('Save workout'),

@@ -1,9 +1,56 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each user can only read and write their own data.
+    // Private data: only its owner.
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /posts/{post} {
+      function mine() {
+        return /databases/$(database)/documents/posts/$(post)/ratings/$(request.auth.uid);
+      }
+      function previous() {
+        return exists(mine()) ? get(mine()).data.stars : 0;
+      }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+          && request.resource.data.rating == 0 && request.resource.data.ratingSum == 0
+          && request.resource.data.ratingCount == 0;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      // Others may only change the rating totals, matching their own rating.
+      allow update: if request.auth != null && resource.data.uid != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['rating', 'ratingSum', 'ratingCount'])
+          && request.resource.data.ratingSum
+              == resource.data.ratingSum + getAfter(mine()).data.stars - previous()
+          && request.resource.data.ratingCount
+              == resource.data.ratingCount + (exists(mine()) ? 0 : 1)
+          && request.resource.data.rating
+              == request.resource.data.ratingSum * 1.0 / request.resource.data.ratingCount;
+
+      match /ratings/{uid} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+            && request.resource.data.stars is int
+            && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+            && getAfter(/databases/$(database)/documents/posts/$(post)).data.ratingSum
+                == get(/databases/$(database)/documents/posts/$(post)).data.ratingSum
+                    + request.resource.data.stars - previous();
+      }
+
+      match /comments/{comment} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500;
+        allow delete: if request.auth != null && (resource.data.uid == request.auth.uid
+            || get(/databases/$(database)/documents/posts/$(post)).data.uid == request.auth.uid);
+      }
+    }
+
+    match /reports/{report} {
+      allow create: if request.auth != null && request.resource.data.by == request.auth.uid;
     }
   }
 }

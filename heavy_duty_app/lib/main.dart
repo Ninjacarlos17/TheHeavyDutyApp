@@ -11,6 +11,7 @@ import 'widgets.dart';
 import 'screens/auth.dart';
 import 'screens/home.dart';
 import 'screens/profile.dart';
+import 'screens/social.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -81,7 +82,7 @@ class _ShellState extends State<Shell> {
         body: SafeArea(
           child: IndexedStack(index: tab, children: const [
             HomeScreen(),
-            Center(child: Text('Social: coming soon')),
+            SocialScreen(),
             Center(child: Text('Forum: coming soon')),
             ProfileScreen(),
           ]),
