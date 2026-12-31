@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../data.dart';
+import '../widgets.dart';
 import 'social.dart';
 import 'users.dart';
 
@@ -57,7 +58,11 @@ class _CommentsState extends State<Comments> {
                         ? IconButton(
                             tooltip: 'Delete comment',
                             icon: const Icon(Icons.delete),
-                            onPressed: () => d.reference.delete().catchError(fail))
+                            onPressed: () async {
+                              if (await confirm(context, 'Delete this comment?')) {
+                                d.reference.delete().catchError(fail);
+                              }
+                            })
                         : IconButton(
                             tooltip: 'Report comment',
                             icon: const Icon(Icons.flag),

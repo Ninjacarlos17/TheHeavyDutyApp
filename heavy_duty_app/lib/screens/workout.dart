@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data.dart';
+import '../widgets.dart';
 import 'picker.dart';
 import 'social.dart';
 
@@ -65,12 +66,13 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                 })));
   }
 
-  Widget field(int set, String label, ValueChanged<String> onChanged) => Expanded(
+  Widget field(int set, String label, String initial, ValueChanged<String> onChanged) => Expanded(
         child: Row(children: [
           Expanded(
             child: Semantics(
               label: 'Set $set, $label',
-              child: TextField(
+              child: TextFormField(
+                initialValue: initial,
                 textAlign: TextAlign.end,
                 keyboardType: TextInputType.numberWithOptions(decimal: label != 'reps'),
                 onChanged: onChanged,
@@ -89,18 +91,34 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             for (final e in exercises) ...[
-              Text(e.name, style: Theme.of(context).textTheme.titleLarge),
+              Row(key: ObjectKey(e), children: [
+                Expanded(
+                    child: Text(e.name, style: Theme.of(context).textTheme.titleLarge)),
+                IconButton(
+                    tooltip: 'Delete exercise',
+                    icon: const Icon(Icons.delete),
+                    onPressed: () async {
+                      if (await confirm(context, 'Delete ${e.name}?') && mounted) {
+                        setState(() => exercises.remove(e));
+                      }
+                    }),
+              ]),
               for (final (i, s) in e.sets.indexed)
                 Row(key: ObjectKey(s), children: [
                   Text('Set ${i + 1}'),
                   const SizedBox(width: 16),
                   if (e.cardio)
-                    field(i + 1, 'min', (v) => s.minutes = v)
+                    field(i + 1, 'min', s.minutes, (v) => s.minutes = v)
                   else ...[
-                    field(i + 1, unit.value, (v) => s.weight = v),
+                    field(i + 1, unit.value, s.weight, (v) => s.weight = v),
                     const SizedBox(width: 24),
-                    field(i + 1, 'reps', (v) => s.reps = v),
+                    field(i + 1, 'reps', s.reps, (v) => s.reps = v),
                   ],
+                  if (e.sets.length > 1)
+                    IconButton(
+                        tooltip: 'Delete set ${i + 1}',
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(() => e.sets.remove(s))),
                 ]),
               TextButton.icon(
                 onPressed: () => setState(() => e.sets.add(SetEntry())),

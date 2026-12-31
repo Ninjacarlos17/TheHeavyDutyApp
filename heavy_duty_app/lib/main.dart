@@ -10,6 +10,7 @@ import 'theme.dart';
 import 'widgets.dart';
 import 'screens/auth.dart';
 import 'screens/home.dart';
+import 'screens/forum.dart';
 import 'screens/profile.dart';
 import 'screens/social.dart';
 import 'screens/users.dart';
@@ -95,7 +96,7 @@ class _ShellState extends State<Shell> {
           child: IndexedStack(index: tab, children: const [
             HomeScreen(),
             SocialScreen(),
-            Center(child: Text('Forum: coming soon')),
+            ForumScreen(),
             ProfileScreen(),
           ]),
         ),

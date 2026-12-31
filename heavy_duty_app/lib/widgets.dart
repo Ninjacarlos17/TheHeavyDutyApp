@@ -94,3 +94,16 @@ class _ChevronTileState extends State<ChevronTile> {
         children: widget.children,
       );
 }
+
+Future<bool> confirm(BuildContext context, String question) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(question),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+        ],
+      ),
+    ) ??
+    false;
