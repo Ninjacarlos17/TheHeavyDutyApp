@@ -8,7 +8,10 @@ import 'levels.dart';
 
 /// Lights the muscles trained in the last 7 days with their all-time level.
 class MuscleMap extends StatefulWidget {
-  const MuscleMap({super.key});
+  const MuscleMap({super.key, this.source});
+
+  /// Defaults to the signed-in user's own workouts.
+  final Query<Map<String, dynamic>>? source;
 
   @override
   State<MuscleMap> createState() => _MuscleMapState();
@@ -19,7 +22,8 @@ class _MuscleMapState extends State<MuscleMap> {
         for (final e in jsonDecode(s) as List) e['name'] as String: e['group'] as String
       });
   final body = rootBundle.loadString('assets/body.json').then((s) => jsonDecode(s) as List);
-  final workouts = userDoc.collection('workouts').snapshots();
+  late final workouts =
+      (widget.source ?? userDoc.collection('workouts')).snapshots();
 
   @override
   Widget build(BuildContext context) => FutureBuilder(

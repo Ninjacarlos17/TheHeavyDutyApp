@@ -28,3 +28,47 @@ class Avatar extends StatelessWidget {
         child: photo == null ? Icon(Icons.person, size: radius * 1.3) : null,
       );
 }
+
+/// Current month with the trained days filled in.
+class MonthCalendar extends StatelessWidget {
+  const MonthCalendar(this.dates, {super.key});
+  final List<DateTime> dates;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final month = DateTime(now.year, now.month);
+    final trained = {
+      for (final d in dates)
+        if (d.year == now.year && d.month == now.month) d.day
+    };
+    return Column(children: [
+      Text('${month.month}/${month.year}'),
+      const SizedBox(height: 8),
+      GridView.count(
+        crossAxisCount: 7,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 4,
+        crossAxisSpacing: 4,
+        children: [
+          for (final d in ['M', 'T', 'W', 'T', 'F', 'S', 'S']) Center(child: Text(d)),
+          for (var i = 1; i < month.weekday; i++) const SizedBox(),
+          for (var d = 1; d <= DateTime(now.year, now.month + 1, 0).day; d++)
+            Semantics(
+              label: trained.contains(d) ? 'Day $d, workout' : 'Day $d',
+              excludeSemantics: true,
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: trained.contains(d) ? Theme.of(context).colorScheme.primary : null),
+                child: Text('$d',
+                    style: TextStyle(color: trained.contains(d) ? Colors.black : null)),
+              ),
+            ),
+        ],
+      ),
+    ]);
+  }
+}

@@ -12,6 +12,7 @@ import 'screens/auth.dart';
 import 'screens/home.dart';
 import 'screens/profile.dart';
 import 'screens/social.dart';
+import 'screens/users.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -67,11 +68,22 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int tab = 0;
   final me = userDoc.snapshots();
+  late final blocks = userDoc.collection('blocked').snapshots().listen(
+      (s) => blocked.value = {for (final d in s.docs) d.id});
+
+  @override
+  void dispose() {
+    blocks.cancel();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
     unit.value = 'kg';
+    blocked.value = {};
+    blocks.resume();
+    syncProfile();
     userDoc.get().then((DocumentSnapshot<Map<String, dynamic>> d) {
       unit.value = d.data()?['unit'] ?? 'kg';
     }, onError: (_) {});

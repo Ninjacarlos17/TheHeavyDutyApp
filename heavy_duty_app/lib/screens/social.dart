@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../data.dart';
 import '../muscle_map.dart';
-import '../widgets.dart';
+import 'comments.dart';
+import 'users.dart';
 
 typedef Post = QueryDocumentSnapshot<Map<String, dynamic>>;
 
@@ -67,7 +68,14 @@ class _SocialScreenState extends State<SocialScreen> {
   @override
   Widget build(BuildContext context) => Column(children: [
         const SizedBox(height: 8),
-        Text("Community's workouts", style: Theme.of(context).textTheme.titleLarge),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text("Community's workouts", style: Theme.of(context).textTheme.titleLarge),
+          IconButton(
+              tooltip: 'Find user',
+              icon: const Icon(Icons.search),
+              onPressed: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => const FindUser()))),
+        ]),
         const SizedBox(height: 8),
         SegmentedButton<String>(
           segments: const [
@@ -81,7 +89,9 @@ class _SocialScreenState extends State<SocialScreen> {
           }),
         ),
         Expanded(
-          child: StreamBuilder(
+          child: ValueListenableBuilder(
+            valueListenable: blocked,
+            builder: (context, ids, _) => StreamBuilder(
             stream: feed,
             builder: (context, snap) {
               if (snap.hasError) return Center(child: Text('${snap.error}'));
@@ -89,10 +99,11 @@ class _SocialScreenState extends State<SocialScreen> {
               if (docs == null) return const Center(child: CircularProgressIndicator());
               if (docs.isEmpty) return const Center(child: Text('No workouts shared yet'));
               return ListView(children: [
-                for (final p in docs) PostCard(p, key: ValueKey(p.id)),
+                for (final p in docs)
+                  if (!ids.contains(p['uid'])) PostCard(p, key: ValueKey(p.id)),
               ]);
             },
-          ),
+          )),
         ),
       ]);
 }
@@ -106,13 +117,7 @@ class PostHeader extends StatelessWidget {
     final time = Duration(seconds: data['durationSec']);
     final count = data['ratingCount'] as num;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Avatar(data['photo'], radius: 18),
-        const SizedBox(width: 8),
-        Expanded(
-            child: Text('${data['username']} · ${data['name']}',
-                style: Theme.of(context).textTheme.titleMedium)),
-      ]),
+      UserLink(data['uid'], fallback: data['username'], subtitle: data['name']),
       Row(children: [
         SizedBox(
           width: 130,
@@ -168,6 +173,20 @@ class _PostCardState extends State<PostCard> {
   void open() => Navigator.push(context,
       MaterialPageRoute(builder: (_) => PostScreen(widget.post.reference)));
 
+  void comments() => showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (sheet) => Padding(
+          padding: EdgeInsets.fromLTRB(
+              16, 16, 16, MediaQuery.viewInsetsOf(sheet).bottom + 8),
+          child: SafeArea(
+            child: SingleChildScrollView(
+                child: Comments(widget.post.reference, owner: widget.post['uid'])),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.all(16),
@@ -177,11 +196,13 @@ class _PostCardState extends State<PostCard> {
             stream: last,
             builder: (context, s) {
               final c = s.data?.docs ?? [];
-              if (c.isEmpty) return const SizedBox();
+              if (c.isEmpty || blocked.value.contains(c.first['uid'])) {
+                return TextButton(onPressed: comments, child: const Text('Add a comment'));
+              }
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${c.first['username']}: ${c.first['text']}',
                     maxLines: 2, overflow: TextOverflow.ellipsis),
-                TextButton(onPressed: open, child: const Text('View all comments')),
+                TextButton(onPressed: comments, child: const Text('View all comments')),
               ]);
             },
           ),
@@ -201,9 +222,7 @@ class PostScreen extends StatefulWidget {
 
 class _PostScreenState extends State<PostScreen> {
   late final post = widget.ref.snapshots();
-  late final comments = widget.ref.collection('comments').orderBy('date').snapshots();
   late final mine = widget.ref.collection('ratings').doc(myId).snapshots();
-  final text = TextEditingController();
 
   void fail(Object e) {
     if (mounted) {
@@ -228,27 +247,10 @@ class _PostScreenState extends State<PostScreen> {
     }
   }
 
-  Future<void> comment() async {
-    final value = text.text.trim();
-    if (value.isEmpty) return;
-    text.clear();
-    try {
-      final me = (await userDoc.get()).data();
-      await widget.ref.collection('comments').add({
-        'uid': myId,
-        'username': me?['username'] ?? 'User',
-        'text': value,
-        'date': DateTime.now(),
-      });
-    } catch (e) {
-      fail(e);
-    }
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Workout')),
-        body: StreamBuilder(
+        body: SafeArea(child: StreamBuilder(
           stream: post,
           builder: (context, s) {
             final data = s.data?.data();
@@ -294,37 +296,9 @@ class _PostScreenState extends State<PostScreen> {
                     onPressed: () => report(context, widget.ref.path),
                     child: const Text('Report workout')),
               ],
-              StreamBuilder(
-                stream: comments,
-                builder: (context, c) => Column(children: [
-                  for (final d in c.data?.docs ?? [])
-                    ListTile(
-                      title: Text(d['username']),
-                      subtitle: Text(d['text']),
-                      trailing: d['uid'] == myId || own
-                          ? IconButton(
-                              tooltip: 'Delete comment',
-                              icon: const Icon(Icons.delete),
-                              onPressed: () => d.reference.delete().catchError(fail))
-                          : IconButton(
-                              tooltip: 'Report comment',
-                              icon: const Icon(Icons.flag),
-                              onPressed: () => report(context, d.reference.path)),
-                    ),
-                ]),
-              ),
-              TextField(
-                controller: text,
-                maxLength: 500,
-                decoration: InputDecoration(
-                    labelText: 'Add a comment',
-                    suffixIcon: IconButton(
-                        tooltip: 'Post',
-                        icon: const Icon(Icons.send),
-                        onPressed: comment)),
-              ),
+              Comments(widget.ref, owner: data['uid']),
             ]);
           },
-        ),
+        )),
       );
 }

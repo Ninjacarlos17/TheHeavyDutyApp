@@ -6,6 +6,8 @@ import '../data.dart';
 import '../muscle_map.dart';
 import '../widgets.dart';
 import 'settings.dart';
+import 'social.dart';
+import 'users.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -32,7 +34,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         source: ImageSource.gallery, maxWidth: 200, maxHeight: 200, imageQuality: 70);
     if (file == null) return;
     final bytes = await file.readAsBytes();
-    if (mounted) save(context, userDoc, {'photo': base64Encode(bytes)});
+    if (!mounted) return;
+    final photo = base64Encode(bytes);
+    save(context, userDoc, {'photo': photo});
+    db.collection('profiles').doc(myId).update({'photo': photo}).catchError((_) {});
   }
 
   Future<void> changeName() async {
@@ -51,7 +56,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
     if (name != null && name.isNotEmpty && mounted) {
-      save(context, userDoc, {'username': name});
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await claim(name, (await userDoc.get()).data()?['photo']);
+      } catch (e) {
+        messenger.showSnackBar(SnackBar(content: Text('$e')));
+      }
     }
   }
 
@@ -75,39 +85,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
 
-  Widget calendar(Set<int> trained) {
-    final days = DateTime(month.year, month.month + 1, 0).day;
-    final red = Theme.of(context).colorScheme.primary;
-    return Column(children: [
-      Text('${month.month}/${month.year}'),
-      const SizedBox(height: 8),
-      GridView.count(
-        crossAxisCount: 7,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
-        children: [
-          for (final d in ['M', 'T', 'W', 'T', 'F', 'S', 'S']) Center(child: Text(d)),
-          for (var i = 1; i < month.weekday; i++) const SizedBox(),
-          for (var d = 1; d <= days; d++)
-            Semantics(
-              label: trained.contains(d) ? 'Day $d, workout' : 'Day $d',
-              excludeSemantics: true,
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: trained.contains(d) ? red : null),
-                child: Text('$d',
-                    style: TextStyle(color: trained.contains(d) ? Colors.black : null)),
-              ),
-            ),
-        ],
-      ),
-    ]);
-  }
-
   @override
   Widget build(BuildContext context) => ListView(
         padding: const EdgeInsets.all(24),
@@ -123,8 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(data?['username'] ?? 'No username',
                         style: Theme.of(context).textTheme.titleLarge),
-                    // Placeholder until the social section exists.
-                    const Text('0 Followers · 0 Following'),
+                    FollowCounts(myId),
                     OutlinedButton(onPressed: edit, child: const Text('Edit profile')),
                   ]),
                 ),
@@ -141,11 +117,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 24),
           StreamBuilder(
             stream: workouts,
-            builder: (context, s) => calendar({
-              for (final d in s.data?.docs ?? [])
-                if ((d['startedAt'] as Timestamp).toDate().month == month.month)
-                  (d['startedAt'] as Timestamp).toDate().day
-            }),
+            builder: (context, s) => MonthCalendar([
+              for (final d in s.data?.docs ?? []) (d['startedAt'] as Timestamp).toDate()
+            ]),
           ),
           const SizedBox(height: 24),
           Text('Bodyweight', style: Theme.of(context).textTheme.titleLarge),
